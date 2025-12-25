@@ -1,0 +1,74 @@
+# Federal Income Tax Calculator for 2009 Tax Year
+
+# Tax brackets for 2009
+brackets = [
+    # Single (status 0)
+    [0, 8350, 33950, 82250, 171550, 372950],
+    # Married Filing Jointly or Qualifying Widow(er) (status 1)
+    [0, 16700, 67900, 137050, 208850, 372950],
+    # Married Filing Separately (status 2)
+    [0, 8350, 33950, 68525, 104425, 186475],
+    # Head of Household (status 3)
+    [0, 11950, 45500, 117450, 190200, 372950]
+]
+
+# Tax rates (same for all filing statuses)
+rates = [0.10, 0.15, 0.25, 0.28, 0.33, 0.35]
+
+# Cumulative tax at the start of each bracket
+base_tax = [
+    # Single
+    [0, 835.00, 4681.25, 16163.75, 40811.25, 94399.25],
+    # Married Jointly
+    [0, 1670.00, 9361.25, 32361.25, 73617.25, 100894.25],
+    # Married Separately
+    [0, 835.00, 4681.25, 15701.25, 37497.25, 85919.25],
+    # Head of Household
+    [0, 1195.00, 6416.25, 24091.25, 56374.25, 101509.25]
+]
+
+def compute_tax(status, income):
+    if income < 0:
+        return 0.0
+    
+    for i in range(len(rates)):
+        lower = brackets[status][i]
+        upper = brackets[status][i + 1] if i + 1 < len(brackets[status]) else float('inf')
+        
+        if income <= upper:
+            tax = base_tax[status][i] + rates[i] * (income - lower)
+            return round(tax, 2)
+    
+    return 0.0
+
+# Main program
+print("2009 U.S. Federal Income Tax Calculator")
+print("Filing statuses:")
+print("0 - Single")
+print("1 - Married Filing Jointly or Qualifying Widow(er)")
+print("2 - Married Filing Separately")
+print("3 - Head of Household")
+
+while True:
+    try:
+        status_input = int(input("\nEnter your filing status (0-3): "))
+        if status_input not in [0, 1, 2, 3]:
+            print("Invalid status. Please enter 0, 1, 2, or 3.")
+            continue
+        break
+    except ValueError:
+        print("Please enter a valid number.")
+
+while True:
+    try:
+        income = float(input("Enter your taxable income: $"))
+        if income < 0:
+            print("Income cannot be negative. Please try again.")
+            continue
+        break
+    except ValueError:
+        print("Please enter a valid number.")
+
+tax = compute_tax(status_input, income)
+
+print(f"\nYour federal income tax for 2009 is: ${tax:,.2f}")
